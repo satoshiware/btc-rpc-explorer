@@ -153,30 +153,36 @@ export default function TopBar() {
     <header className="sticky top-0 z-50">
       <div className="rounded-b-2xl border border-[var(--topbar-border)] border-t-0 bg-[var(--topbar-bg)] backdrop-blur-md">
         <div className="flex min-w-0 flex-nowrap items-center justify-between gap-2 px-4 pb-2 pt-2.5 sm:gap-3 sm:pb-2.5">
-          <Link
-            to="/"
-            className="group flex min-w-0 shrink flex-row items-center gap-2.5 rounded-xl py-1 pr-1 text-[var(--topbar-text)] outline-none transition hover:bg-[var(--segment-hover)] focus-visible:ring-2 focus-visible:ring-sky-400/45 sm:gap-3 sm:pr-2"
-            aria-label="Bitcoin Explorer — home"
-          >
-            <img
-              src="/azcoin-logo.png"
-              alt="AZCoin Logo"
-              width={40}
-              height={40}
-              className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
-              aria-hidden
-            />
+          <div className="flex min-w-0 shrink flex-row items-center gap-2.5 rounded-xl py-1 pr-1 text-[var(--topbar-text)] sm:gap-3 sm:pr-2">
+            <Link
+              to="/"
+              className="shrink-0 rounded-xl outline-none transition hover:bg-[var(--segment-hover)] focus-visible:ring-2 focus-visible:ring-sky-400/45"
+              aria-label="Bitcoin Explorer — home"
+            >
+              <img
+                src="/BTC_blockchain_explorer_logo.png"
+                alt="Bitcoin Blockchain Explorer logo"
+                width={40}
+                height={40}
+                className="h-9 w-9 shrink-0 object-contain sm:h-10 sm:w-10"
+                aria-hidden
+              />
+            </Link>
             <div className="min-w-0 leading-tight">
-              <div className="text-[14px] font-semibold tracking-wide text-[var(--topbar-text)] sm:text-[15px]">
-                Bitcoin Explorer
-              </div>
-              <div className="text-xs text-[var(--topbar-text-muted)]">
-                <a href="google.com" className="hover:underline">
-                  · Hosted by BTCofAZ.com
-                </a>
-              </div>
+              <Link
+                to="/"
+                className="block rounded-md text-[14px] font-semibold tracking-wide text-[var(--topbar-text)] outline-none transition hover:bg-[var(--segment-hover)] focus-visible:ring-2 focus-visible:ring-sky-400/45 sm:text-[15px]"
+              >
+                Bitcoin Blockchain Explorer
+              </Link>
+              <a
+                href="http://127.0.0.1:5174/"
+                className="block text-xs text-[var(--topbar-text-muted)] hover:underline"
+              >
+                Hosted by BTCofAZ.com
+              </a>
             </div>
-          </Link>
+          </div>
 
           <div className="flex min-w-0 flex-nowrap items-center justify-end gap-1.5 sm:gap-2 md:gap-3">
             <div className="relative" ref={toolsMenuRef}>
