@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useTheme } from '../context/useTheme'
 import { TOPBAR_TOOLS_LINKS } from '../constants/toolNav'
+import { fetchBlockchainInfo, type BlockchainInfo } from '../utils/bitcoinApi'
 
 type DisplayCurrency = 'btc' | 'sat'
 type DisplayTimezone = 'utc' | 'local'
@@ -119,6 +120,7 @@ export default function TopBar() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const toolsMenuRef = useRef<HTMLDivElement>(null)
   const settingsMenuRef = useRef<HTMLDivElement>(null)
+  const [blockchainInfo, setBlockchainInfo] = useState<BlockchainInfo | null>(null)
 
   useEffect(() => {
     if (!toolsOpen && !settingsOpen) {
@@ -138,6 +140,17 @@ export default function TopBar() {
     document.addEventListener('pointerdown', handlePointerDown)
     return () => document.removeEventListener('pointerdown', handlePointerDown)
   }, [toolsOpen, settingsOpen])
+
+  useEffect(() => {
+    fetchBlockchainInfo()
+      .then((data) => {
+        console.log('Blockchain Info:', data)
+        setBlockchainInfo(data)
+      })
+      .catch((error) => {
+        console.error('Failed to load blockchain info:', error)
+      })
+  }, [])
 
   const submit = () => {
     const path = pathForSearchQuery(query)
@@ -179,7 +192,9 @@ export default function TopBar() {
                 href="http://127.0.0.1:5174/"
                 className="block text-xs text-[var(--topbar-text-muted)] hover:underline"
               >
-                Hosted by BTCofAZ.com
+                {blockchainInfo
+                  ? `${blockchainInfo.chain} height ${blockchainInfo.blocks.toLocaleString()}`
+                  : 'Hosted by BTCofAZ.com'}
               </a>
             </div>
           </div>

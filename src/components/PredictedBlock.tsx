@@ -2,10 +2,12 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Card, { cardSectionTitleClassName } from './Card'
 import type { SummaryNetworkMock } from '../mock/types'
+import type { LiveExplorerSummary } from '../utils/bitcoinApi'
 import { formatNumber } from '../utils/format'
 
 interface PredictedBlockProps {
   net: SummaryNetworkMock
+  liveSummary?: LiveExplorerSummary | null
 }
 
 function splitBtcDisplay(btc: number): { main: string; rest: string } {
@@ -40,13 +42,16 @@ function Label({
   )
 }
 
-export default function PredictedBlock({ net }: PredictedBlockProps) {
+export default function PredictedBlock({ net, liveSummary = null }: PredictedBlockProps) {
   const txCount = net.mempoolSummary.txCount
-  const feeBtc = net.predictedNextBlock.expectedFeeBtc
+  const feeBtc = liveSummary?.mempoolInfo.totalFeeBtc ?? net.predictedNextBlock.expectedFeeBtc
   const { main: feeMain, rest: feeRest } = splitBtcDisplay(feeBtc)
 
-  const rateMin = 1
-  const maxSatVb = predictedMaxFeeRateSatVb(net)
+  const liveFeeRates = liveSummary?.smartFees
+    .map((fee) => fee.satVb)
+    .filter((fee): fee is number => typeof fee === 'number' && Number.isFinite(fee))
+  const rateMin = liveFeeRates?.length ? Math.min(...liveFeeRates) : 1
+  const maxSatVb = liveFeeRates?.length ? Math.max(...liveFeeRates) : predictedMaxFeeRateSatVb(net)
   const [maxWhole, maxDec] = maxSatVb.toFixed(2).split('.')
 
   return (
@@ -54,12 +59,17 @@ export default function PredictedBlock({ net }: PredictedBlockProps) {
       title="Predicted Next Block"
       titleClassName={cardSectionTitleClassName}
       right={
-        <Link
-          to="/next-block"
-          className="text-xs font-semibold text-[var(--link)] hover:text-[var(--link-hover)]"
-        >
-          Next block details »
-        </Link>
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
+            {liveSummary ? 'Live mempool' : 'Mock'}
+          </span>
+          <Link
+            to="/next-block"
+            className="text-xs font-semibold text-[var(--link)] hover:text-[var(--link-hover)]"
+          >
+            Next block details »
+          </Link>
+        </div>
       }
     >
       <div className="rounded-xl border border-[var(--predicted-inner-border)] bg-[var(--predicted-inner-bg)] px-5 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] md:px-8 md:py-8">
@@ -75,7 +85,7 @@ export default function PredictedBlock({ net }: PredictedBlockProps) {
             <Label dashed>Fee rates (sat/vB)</Label>
             <div className="flex flex-wrap items-baseline justify-center gap-0.5 text-2xl font-semibold tabular-nums text-[var(--predicted-value)] md:text-[1.75rem]">
               <span>
-                {rateMin} - {maxWhole}
+                {formatNumber(rateMin, 1)} - {maxWhole}
               </span>
               <span className="text-xl font-semibold text-[var(--predicted-value)] md:text-2xl">.{maxDec}</span>
             </div>

@@ -7,6 +7,13 @@ function parseUtcTime(time: string) {
   return new Date(time.replace(/\sUTC$/, 'Z'))
 }
 
+function formatBlockTime(time: string) {
+  const date = parseUtcTime(time)
+  if (Number.isNaN(date.getTime())) return time
+
+  return `${date.toISOString().slice(0, 16).replace('T', ' ')} UTC`
+}
+
 function formatAge(time: string) {
   const diffMs = Date.now() - parseUtcTime(time).getTime()
   const minutes = Math.max(0, Math.round(diffMs / 60000))
@@ -37,7 +44,13 @@ function formatFeeRate(feeBtc: number, sizeBytes: number) {
   return formatSatVb(Number.isFinite(satVb) ? satVb : 0)
 }
 
-export default function LatestBlock({ net }: { net: SummaryNetworkMock }) {
+export default function LatestBlock({
+  net,
+  isLive = false,
+}: {
+  net: SummaryNetworkMock
+  isLive?: boolean
+}) {
   const rows = net.latestBlocks.slice(0, 6)
 
   return (
@@ -45,12 +58,17 @@ export default function LatestBlock({ net }: { net: SummaryNetworkMock }) {
       title="Latest Blocks"
       titleClassName={cardSectionTitleClassName}
       right={
-        <Link
-          to="/blocks"
-          className="text-xs font-semibold text-[var(--link)] hover:text-[var(--link-hover)]"
-        >
-          Browse blocks »
-        </Link>
+        <div className="flex items-center gap-3">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--muted)]">
+            {isLive ? 'Live RPC' : 'Mock'}
+          </span>
+          <Link
+            to="/blocks"
+            className="text-xs font-semibold text-[var(--link)] hover:text-[var(--link-hover)]"
+          >
+            Browse blocks »
+          </Link>
+        </div>
       }
     >
       <div className="overflow-x-auto rounded-3xl border border-[var(--latest-wrap-border)] bg-[var(--latest-table-wrap)] p-1">
@@ -76,7 +94,7 @@ export default function LatestBlock({ net }: { net: SummaryNetworkMock }) {
                 className="border-t border-[var(--latest-row-border)] bg-[var(--latest-table-row)] transition-colors duration-150 hover:bg-[var(--latest-row-hover)]"
               >
                 <td className="px-4 py-4 font-semibold text-[var(--link)]">{block.height}</td>
-                <td className="px-4 py-4 text-[var(--latest-table-text)]">{block.time}</td>
+                <td className="px-4 py-4 text-[var(--latest-table-text)]">{formatBlockTime(block.time)}</td>
                 <td className="px-4 py-4 text-[var(--link)]">{formatAge(block.time)}</td>
                 <td className="px-4 py-4 text-[var(--link)]">{formatTtm(block.time, rows[index + 1]?.time)}</td>
                 <td className="px-4 py-4">
